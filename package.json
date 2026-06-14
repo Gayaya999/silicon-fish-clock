@@ -1,0 +1,15 @@
+{
+  "name": "silicon-fish-clock",
+  "version": "1.0.0",
+  "description": "硅鱼时钟 — 住在透明像素鱼缸里的桌面任务计时器",
+  "main": "main.js",
+  "scripts": {
+    "start": "./node_modules/electron/dist/Electron.app/Contents/MacOS/Electron .",
+    "dev": "./node_modules/electron/dist/Electron.app/Contents/MacOS/Electron . --dev"
+  },
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^42.4.0"
+  }
+}

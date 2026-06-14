@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>硅鱼时钟</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="aquariumApp" class="aquarium-app">
+    <div class="resize-handle resize-n" data-resize="n"></div>
+    <div class="resize-handle resize-e" data-resize="e"></div>
+    <div class="resize-handle resize-s" data-resize="s"></div>
+    <div class="resize-handle resize-w" data-resize="w"></div>
+    <div class="resize-handle resize-ne" data-resize="ne"></div>
+    <div class="resize-handle resize-se" data-resize="se"></div>
+    <div class="resize-handle resize-sw" data-resize="sw"></div>
+    <div class="resize-handle resize-nw" data-resize="nw"></div>
+
+    <div class="dock-handle" id="dockHandle" aria-label="展开硅鱼时钟">
+      <span class="dock-eye"></span>
+      <span class="dock-arrow">‹</span>
+    </div>
+
+    <section class="aquarium-shell" aria-label="硅鱼任务鱼缸">
+      <div class="tank-stage" id="tankStage">
+        <svg class="tank-art" viewBox="195 135 710 765" preserveAspectRatio="none" role="img" aria-label="正面像素鱼缸">
+          <image href="../文档.svg" x="0" y="0" width="1254" height="1254"></image>
+        </svg>
+        <div class="front-lid" aria-hidden="true">
+          <span class="lid-seam"></span>
+          <span class="lid-latch"></span>
+        </div>
+        <div class="tank-frame-fix" aria-hidden="true">
+          <span class="frame-top"></span>
+          <span class="frame-left"></span>
+          <span class="frame-right"></span>
+          <span class="frame-bottom"></span>
+        </div>
+        <div class="tank-scene" id="tankScene" aria-hidden="true">
+          <div class="ambient-bubbles">
+            <i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <div class="fish-swim-lane" id="fishSwimLane">
+            <canvas id="petFishCanvas" width="160" height="96"></canvas>
+          </div>
+        </div>
+        <div class="water-gauge" aria-label="剩余时间水位">
+          <div class="gauge-track">
+            <div class="gauge-fill" id="waterFill"></div>
+          </div>
+          <span class="gauge-mark m1"></span>
+          <span class="gauge-mark m2"></span>
+          <span class="gauge-mark m3"></span>
+        </div>
+      </div>
+
+      <section class="task-console">
+        <div id="petView" class="pet-view">
+          <div class="pet-copy">
+            <span class="pet-kicker">CURRENT TASK</span>
+            <button class="task-bubble" id="petBubble" type="button">点我开始任务</button>
+          </div>
+          <button class="pixel-link" id="petBtn" type="button">打开任务舱</button>
+        </div>
+
+        <div id="taskView" class="task-view" style="display:none">
+          <button class="panel-back" id="panelBack" type="button">‹ 返回</button>
+          <div class="lcd-screen">
+              <div id="screen-boot" class="scr boot-screen" style="display:flex">
+                <div class="boot-water">
+                  <span class="boot-fish-mark">◆</span>
+                </div>
+                <div class="boot-text">硅鱼时钟</div>
+                <div class="boot-sub">点击玻璃开始</div>
+              </div>
+
+              <div id="screen-input" class="scr" style="display:none">
+                <div class="screen-title">今天要做什么？</div>
+                <input class="pixel-input" id="taskInput" placeholder="例如：完成一条视频" maxlength="40" autocomplete="off">
+                <div class="char-count"><span id="charCount">0</span>/40</div>
+                <button class="pxl-btn b" id="btnInputOk" type="button">确认任务</button>
+              </div>
+
+              <div id="screen-split" class="scr" style="display:none">
+                <div class="screen-title">任务拆分为</div>
+                <div id="splitList" class="split-list"></div>
+                <div class="split-hint">点击文字编辑，点击 × 删除</div>
+                <div class="btn-row">
+                  <button class="pxl-btn a" id="btnSplitEdit" type="button">返回</button>
+                  <button class="pxl-btn b" id="btnSplitOk" type="button">确认</button>
+                  <button class="pxl-btn c" id="btnSplitAdd" type="button">插入</button>
+                </div>
+              </div>
+
+              <div id="screen-duration" class="scr" style="display:none">
+                <div class="screen-title">总共需要多少时间？</div>
+                <div class="dur-list">
+                  <button class="dur-btn" data-min="30" type="button">30 分钟</button>
+                  <button class="dur-btn" data-min="60" type="button">60 分钟</button>
+                  <button class="dur-btn" data-min="90" type="button">90 分钟</button>
+                  <button class="dur-btn" data-min="120" type="button">120 分钟</button>
+                  <div class="dur-custom-row">
+                    <input class="pixel-input" id="customMin" placeholder="自定义" type="number" min="1" max="600">
+                    <button class="pxl-btn b" id="btnCustomOk" type="button">确定</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="screen-allocate" class="scr" style="display:none">
+                <div class="screen-title">分配时间</div>
+                <div class="alloc-name" id="allocName"></div>
+                <div class="alloc-num"><span id="allocMin">20</span><small>分钟</small></div>
+                <div class="alloc-left">剩余 <span id="allocLeft">40</span> 分钟</div>
+                <div class="btn-row">
+                  <button class="pxl-btn a" id="btnAllocM" type="button">-5</button>
+                  <button class="pxl-btn b" id="btnAllocOk" type="button">确认</button>
+                  <button class="pxl-btn c" id="btnAllocP" type="button">+5</button>
+                </div>
+              </div>
+
+              <div id="screen-timer" class="scr timer-screen" style="display:none">
+                <div class="tm-step"><span id="tmNum">①</span><span id="tmName"></span></div>
+                <div class="tm-time" id="tmTime">20:00</div>
+                <div class="tm-status" id="tmStatus"></div>
+                <div class="tm-bar" aria-hidden="true"><div class="tm-fill" id="tmFill"></div></div>
+                <div id="stepDots" class="step-dots" aria-label="任务步骤"></div>
+                <div class="btn-row">
+                  <button class="pxl-btn a" id="btnTmPrev" type="button">上一步</button>
+                  <button class="pxl-btn b" id="btnTmPause" type="button">暂停</button>
+                  <button class="pxl-btn c" id="btnTmDone" type="button">完成</button>
+                </div>
+                <button class="collapse-btn" id="collapseBtn" type="button">返回鱼缸</button>
+                <canvas id="fishCanvas" width="96" height="56" class="hidden-fish-canvas"></canvas>
+              </div>
+
+              <div id="screen-overtime" class="scr overtime-screen" style="display:none">
+                <div class="ot-title">时间到</div>
+                <div class="ot-sub">「<span id="otName"></span>」</div>
+                <button class="pxl-btn b" id="btnOtDone" type="button">完成并继续</button>
+                <div class="btn-row">
+                  <button class="pxl-btn" data-add="5" type="button">+5分</button>
+                  <button class="pxl-btn" data-add="10" type="button">+10分</button>
+                  <button class="pxl-btn" data-add="15" type="button">+15分</button>
+                </div>
+                <div class="ot-custom-row">
+                  <input class="pixel-input" id="otCustom" placeholder="分钟" type="number" min="1" max="120">
+                  <button class="pxl-btn c" id="btnOtCustom" type="button">加时</button>
+                </div>
+              </div>
+
+              <div id="screen-complete" class="scr" style="display:none">
+                <div class="cp-icon">✦</div>
+                <div class="cp-title">任务完成</div>
+                <canvas id="fishCelebrate" width="96" height="56"></canvas>
+                <div id="cpStats" class="cp-stats"></div>
+                <div id="cpSum" class="cp-sum"></div>
+                <button class="pxl-btn b" id="btnCpOk" type="button">回到鱼缸</button>
+              </div>
+            </div>
+          </div>
+
+        <div id="idleReminder" class="idle-reminder" style="display:none">
+          <div class="idle-card">
+            <div class="idle-ripple">!</div>
+            <div class="idle-copy">
+              <div class="idle-title">硅鱼在敲玻璃</div>
+              <div class="idle-away">电脑已经 2 分钟没有操作</div>
+              <div class="idle-task" id="idleTask"></div>
+              <div class="idle-step" id="idleStep"></div>
+            </div>
+            <button class="pxl-btn b" id="btnIdleBack" type="button">继续任务</button>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="sounds.js"></script>
+  <script src="splitter.js"></script>
+  <script src="fish.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

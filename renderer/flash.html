@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 100vw; height: 100vh;
+    background: transparent;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .flash-container {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none;
+  }
+  /* 四角红色像素三角 */
+  .corner {
+    position: absolute;
+    width: 60px; height: 60px;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .corner.active { opacity: 1; }
+  .top-left     { top: 16px; left: 16px; }
+  .top-right    { top: 16px; right: 16px; transform: rotate(90deg); }
+  .bottom-left  { bottom: 16px; left: 16px; transform: rotate(-90deg); }
+  .bottom-right { bottom: 16px; right: 16px; transform: rotate(180deg); }
+
+  /* 像素三角 — 用 box-shadow 模拟 */
+  .pixel-tri {
+    width: 0; height: 0;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 0 8px rgba(255,0,110,0.9))
+            drop-shadow(0 0 16px rgba(255,0,110,0.6))
+            drop-shadow(0 0 24px rgba(255,0,110,0.4));
+  }
+  /* 用 Canvas 绘制像素三角 */
+  canvas {
+    width: 60px; height: 60px;
+    image-rendering: pixelated;
+  }
+</style>
+</head>
+<body>
+<div class="flash-container">
+  <div class="corner top-left"><canvas id="c1" width="20" height="20"></canvas></div>
+  <div class="corner top-right"><canvas id="c2" width="20" height="20"></canvas></div>
+  <div class="corner bottom-left"><canvas id="c3" width="20" height="20"></canvas></div>
+  <div class="corner bottom-right"><canvas id="c4" width="20" height="20"></canvas></div>
+</div>
+<script>
+  // 绘制像素三角
+  function drawPixelTri(ctx, w, h, color) {
+    ctx.fillStyle = color;
+    // 画一个阶梯状像素三角
+    const c = w / 2;
+    for (let y = 0; y < h; y++) {
+      const rowWidth = Math.floor((y / h) * w);
+      const startX = c - Math.floor(rowWidth / 2);
+      for (let x = 0; x < rowWidth; x++) {
+        if ((x + y) % 2 === 0) {
+          ctx.fillRect(startX + x, y, 1, 1);
+        }
+      }
+    }
+    // 边框线
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(c, 0);
+    ctx.lineTo(0, h);
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.stroke();
+  }
+
+  const canvases = ['c1','c2','c3','c4'].map(id => document.getElementById(id));
+  const ctxs = canvases.map(c => c.getContext('2d'));
+
+  // 绘制所有三角
+  canvases.forEach((c, i) => {
+    c.width = 20; c.height = 20;
+    drawPixelTri(ctxs[i], 20, 20, '#ff006e');
+  });
+
+  // 监听闪烁
+  if (window.siliconFish) {
+    window.siliconFish.onFlashToggle((visible) => {
+      document.querySelectorAll('.corner').forEach(el => {
+        el.classList.toggle('active', visible);
+      });
+    });
+  }
+</script>
+</body>
+</html>
