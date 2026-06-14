@@ -2,6 +2,10 @@
 
 一款住在透明像素鱼缸里的桌面任务计时器。
 
+<img width="2776" height="1178" alt="image" src="https://github.com/user-attachments/assets/14f1d32c-a7c2-4fb8-85b5-47956517a75c" />
+<img width="2790" height="1322" alt="image" src="https://github.com/user-attachments/assets/99413d6f-34ee-4c44-8e33-f29c7922905a" />
+<img width="2822" height="1300" alt="image" src="https://github.com/user-attachments/assets/ff22a028-3099-4454-a48b-5e8939ac2a9f" />
+
 硅鱼会在鱼缸中自由游动。任务创建、步骤拆分、时间分配和倒计时显示在鱼缸下方，不遮挡缸内生态。它不是一条被进度条控制的鱼，而是一只偶尔提醒你回到任务的桌面伙伴。
 
 ## 特性
